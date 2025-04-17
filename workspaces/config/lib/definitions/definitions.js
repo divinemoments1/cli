@@ -3,6 +3,7 @@ const Definition = require('./definition.js')
 const ciInfo = require('ci-info')
 const querystring = require('node:querystring')
 const { join } = require('node:path')
+const { log } = require('proc-log')
 
 const isWindows = process.platform === 'win32'
 
@@ -1699,6 +1700,11 @@ const definitions = {
       Save installed packages to a package.json file as \`devDependencies\`.
     `,
     flatten (key, obj, flatOptions) {
+      if (obj['save-dev'] && obj['save-optional']) {
+        const msg = '--save-dev and --save-optional are mutually exclusive, last one wins'
+        log.warn('invalid', msg)
+      }
+
       if (!obj[key]) {
         if (flatOptions.saveType === 'dev') {
           delete flatOptions.saveType
@@ -1731,6 +1737,11 @@ const definitions = {
       \`optionalDependencies\`.
     `,
     flatten (key, obj, flatOptions) {
+      if (obj['save-dev'] && obj['save-optional']) {
+        const msg = '--save-dev and --save-optional are mutually exclusive, last one wins'
+        log.warn('invalid', msg)
+      }
+
       if (!obj[key]) {
         if (flatOptions.saveType === 'optional') {
           delete flatOptions.saveType

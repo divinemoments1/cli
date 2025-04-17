@@ -693,6 +693,35 @@ t.test('saveType', t => {
     t.end()
   })
 
+  t.test('save-dev && save-optional warn when used together', t => {
+    const warn = []
+    const base = require('proc-log')
+    const fakeLog = {
+      ...base.log,
+      warn: (...args) => warn.push(args),
+    }
+
+    const defs = mockDefs({
+      'proc-log': {
+        ...base,
+        log: fakeLog,
+      },
+    })
+
+    const obj = { 'save-dev': true, 'save-optional': true }
+    const flat = {}
+
+    defs['save-dev'].flatten('save-dev', obj, flat)
+    defs['save-optional'].flatten('save-optional', obj, flat)
+
+    t.strictSame(warn, [
+      ['invalid', '--save-dev and --save-optional are mutually exclusive, last one wins'],
+      ['invalid', '--save-dev and --save-optional are mutually exclusive, last one wins'],
+    ])
+
+    t.end()
+  })
+
   t.end()
 })
 
