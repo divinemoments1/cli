@@ -769,3 +769,67 @@ t.test('no package completion', async t => {
   t.notOk(res, 'there is no package completion')
   t.end()
 })
+
+t.test('package with multiple dist‑tags and no time', async t => {
+  const gray = {
+    _id: 'gray',
+    name: 'gray',
+    'dist-tags': {
+      latest: '1.1.0',
+      beta: '1.2.0-beta',
+      alpha: '1.2.0-alpha',
+      old: '1.0.0',
+    },
+    // note: no `time` property
+    versions: {
+      '1.0.0': {
+        name: 'gray',
+        version: '1.0.0',
+        dist: {
+          shasum: 'a',
+          tarball: 'http://gray/1.0.0.tgz',
+          fileCount: 1,
+        },
+      },
+      '1.1.0': {
+        name: 'gray',
+        version: '1.1.0',
+        dist: {
+          shasum: 'b',
+          tarball: 'http://gray/1.1.0.tgz',
+          fileCount: 1,
+        },
+      },
+      '1.2.0-alpha': {
+        name: 'gray',
+        version: '1.2.0-alpha',
+        dist: {
+          shasum: 'c',
+          tarball: 'http://gray/1.2.0-alpha.tgz',
+          fileCount: 1,
+        },
+      },
+      '1.2.0-beta': {
+        name: 'gray',
+        version: '1.2.0-beta',
+        dist: {
+          shasum: 'd',
+          tarball: 'http://gray/1.2.0-beta.tgz',
+          fileCount: 1,
+        },
+      },
+    },
+  }
+
+  // delegate to the original mock for every other package
+  const customPackument = (nv, opts) =>
+    nv.name === 'gray' ? gray : packument(nv, opts)
+
+  const { view, joinedOutput } = await loadMockNpm(t, {
+    mocks: { pacote: { packument: customPackument } },
+    config: { unicode: false },
+  })
+
+  await view.exec(['gray'])
+  t.matchSnapshot(joinedOutput())
+})
